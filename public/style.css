@@ -1,10 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Comfortaa:wght@700&family=Jost:wght@500&display=swap');
-
  body {
      max-width: 1200px;
      margin: 20px auto;
      padding: 0 20px;
-     font-family: 'Jost', sans-serif;
+     font-family: Arial, Helvetica, sans-serif;
+ }
+
+ h1,
+ h2,
+ h3 {
+     font-family: "Times New Roman", Times, serif;
  }
 
  p,

@@ -1,72 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
-  <%- include('../partials/head.ejs') %>
-  <body>
-    <%- include('../partials/nav.ejs') %>
+  <%- include('../partials/amb-head.ejs') %>
+  <body class="amb-body">
+    <div class="amb">
+      <%- include('../partials/amb-nav.ejs') %>
 
-    <div class="create-blog content">
-      <form action="/blogs">
-        <div
-          id="user-data"
-          data-id="<%= user.id %>"
-          data-email="<%= user.email %>"
-        >
-          Your post will be saved based on your ID that associated with your
-          email <%= user.email %>, so that other users cannot delete your posts.
+      <div class="wrap">
+        <span class="amb-eyebrow">New Post</span>
+      </div>
+
+      <form class="editor" action="/blogs" method="POST">
+        <div class="ed-top"></div>
+        <div class="ed-in">
+          <input class="ttl-input" type="text" name="title" placeholder="Blog title…" required />
+          <input class="snip-input" type="text" name="snippet" placeholder="A short snippet to hook your readers…" required />
+
+          <div class="ed-divider"></div>
+
+          <!-- Decorative formatting toolbar -->
+          <div class="float-tools" aria-hidden="true">
+            <button type="button" class="tb" title="Bold">
+              <svg viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z" /></svg>
+            </button>
+            <button type="button" class="tb" title="Italic">
+              <svg viewBox="0 0 24 24"><path d="M19 5h-6M11 19H5M15 5L9 19" /></svg>
+            </button>
+            <span class="div"></span>
+            <button type="button" class="tb">H1</button>
+            <button type="button" class="tb">H2</button>
+            <span class="div"></span>
+            <button type="button" class="tb" title="List">
+              <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
+            </button>
+            <button type="button" class="tb" title="Quote">
+              <svg viewBox="0 0 24 24"><path d="M7 7H4v6h5V9c0-1 1-2 2-2M18 7h-3v6h5V9c0-1 1-2 2-2" /></svg>
+            </button>
+            <button type="button" class="tb" title="Link">
+              <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.66 0l3-3A4 4 0 0013 5.34l-1 1M14 10a4 4 0 00-5.66 0l-3 3A4 4 0 0010.66 18.66l1-1" /></svg>
+            </button>
+            <button type="button" class="tb" title="Image">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5L5 20" /></svg>
+            </button>
+          </div>
+
+          <textarea class="body-input" name="body" rows="9" placeholder="Write your story…" required></textarea>
         </div>
-        <label for="title">Blog title:</label>
-        <input type="text" id="title" name="title" required />
-        <label for="snippet">Blog snippet:</label>
-        <input type="text" id="snippet" name="snippet" required />
-        <label for="body">Blog body:</label>
-        <textarea id="body" name="body" required></textarea>
-        <button type="submit">Submit</button>
+
+        <div class="ed-bar">
+          <div class="left">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+            <span>Draft &middot; <span data-wordcount>0</span> words</span>
+          </div>
+          <button type="submit" class="amb-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="#fff" fill="none" stroke-width="2.4">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Publish
+          </button>
+        </div>
       </form>
+
+      <%- include('../partials/amb-foot.ejs') %>
     </div>
 
-    <script>
-      const form = document.querySelector("form");
-      const blogError = document.querySelector(".blog.error");
-
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        // get the values
-        const title = form.title.value;
-        const snippet = form.snippet.value;
-        const body = form.body.value;
-
-        const userElement = document.getElementById("user-data");
-        const userData = {
-          id: userElement.getAttribute("data-id"),
-          email: userElement.getAttribute("data-email"),
-        };
-
-        const creator = userData.id;
-        console.log("user: ", userData.email);
-
-        const blogData = {
-          title,
-          creator,
-          snippet,
-          body,
-        };
-        try {
-          const res = await fetch("/blogs", {
-            method: "POST",
-            body: JSON.stringify(blogData),
-            headers: { "content-Type": "application/json" },
-          }).then((result) => {
-            if (result) {
-              location.assign("/");
-            }
-          });
-        } catch (error) {
-          console.log(error);
-        }
-      });
-    </script>
-
-    <%- include('../partials/footer.ejs') %>
+    <script src="/blog-modern.js"></script>
   </body>
 </html>

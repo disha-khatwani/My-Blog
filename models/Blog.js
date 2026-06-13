@@ -9,7 +9,7 @@ const blogSchema = new Schema(
     },
     creator: {
       type: String,
-      required: true,
+      default: "anonymous",
     },
     snippet: {
       type: String,
