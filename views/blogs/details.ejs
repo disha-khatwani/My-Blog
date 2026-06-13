@@ -1,34 +1,74 @@
+<!DOCTYPE html>
 <html lang="en">
-  <%- include("../partials/head.ejs") %>
+  <%- include('../partials/amb-head.ejs') %>
+  <body class="amb-body">
+    <%
+      const initials = (str) => (str || "?")
+        .trim().split(/\s+/).slice(0, 2)
+        .map((w) => w[0]).join("").toUpperCase();
+      const words = (blog.body || "").trim().split(/\s+/).filter(Boolean).length;
+      const readTime = Math.max(1, Math.round(words / 200)) + " min";
+      const fmtDate = blog.createdAt
+        ? new Date(blog.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+        : "—";
+      // split the stored body into paragraphs for the prose column
+      const paragraphs = (blog.body || "")
+        .split(/\n\s*\n|\n/).map((p) => p.trim()).filter(Boolean);
+    %>
 
-  <body>
-    <%- include("../partials/nav.ejs") %>
+    <div class="amb">
+      <%- include('../partials/amb-nav.ejs') %>
 
-    <div class="details content">
-      <h2><%= blog.title %></h2>
-      <div class="content">
-        <p><%= blog.body %></p>
+      <div class="wrap">
+        <div class="layout">
+          <aside class="rail">
+            <a class="backlink" href="/blogs">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+              All posts
+            </a>
+
+            <div class="rauth">
+              <span class="amb-av"><%= initials(blog.title) %></span>
+              <span>
+                <div class="nm">AM Blog</div>
+                <div class="hd">@amblog</div>
+              </span>
+            </div>
+
+            <div class="rmeta">
+              <div class="r"><span class="k">Published</span><span class="v"><%= fmtDate %></span></div>
+              <div class="r"><span class="k">Read time</span><span class="v"><%= readTime %></span></div>
+              <div class="r"><span class="k">Words</span><span class="v"><%= words %></span></div>
+            </div>
+
+            <button class="btn-del" type="button" data-delete="<%= blog._id %>">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+              Delete
+            </button>
+          </aside>
+
+          <article>
+            <h1><%= blog.title %></h1>
+
+            <div class="dtl-banner art-1">
+              <span class="glyph"><%= initials(blog.title)[0] %></span>
+            </div>
+
+            <div class="prose">
+              <% if (blog.snippet) { %>
+                <p class="lead"><%= blog.snippet %></p>
+              <% } %>
+              <% paragraphs.forEach((p) => { %>
+                <p><%= p %></p>
+              <% }) %>
+            </div>
+          </article>
+        </div>
       </div>
-      <% if(user){ %> <% if(user._id == blog.creator){ %>
-      <a class="delete" data-doc="<%= blog._id %>">
-        <img src="/trashcan.svg" alt="Delete icon" />
-      </a>
-      <% } %> <% } %>
+
+      <%- include('../partials/amb-foot.ejs') %>
     </div>
 
-    <%- include("../partials/footer.ejs") %>
-
-    <script>
-      const trashcan = document.querySelector("a.delete");
-
-      trashcan.addEventListener("click", (e) => {
-        const endpoint = `/blogs/${trashcan.dataset.doc}`;
-
-        fetch(endpoint, { method: "DELETE" })
-          .then((response) => response.json())
-          .then((data) => (window.location.href = data.redirect))
-          .catch((err) => console.log(err));
-      });
-    </script>
+    <script src="/blog-modern.js"></script>
   </body>
 </html>

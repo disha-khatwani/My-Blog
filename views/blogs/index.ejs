@@ -1,35 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
-  <%- include('../partials/head.ejs') %>
-  <body>
-    <%- include('../partials/nav.ejs') %>
+  <%- include('../partials/amb-head.ejs') %>
+  <body class="amb-body">
+    <%
+      // --- view helpers (presentation only — no backend change) ---
+      const initials = (str) => (str || "?")
+        .trim().split(/\s+/).slice(0, 2)
+        .map((w) => w[0]).join("").toUpperCase();
+      const readTime = (text) => {
+        const words = (text || "").trim().split(/\s+/).filter(Boolean).length;
+        return Math.max(1, Math.round(words / 200)) + " min read";
+      };
+      const fmtDate = (d) => d
+        ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+        : "";
+      const featured = blogs[0];
+      const rest = blogs.slice(1);
+    %>
 
-    <div class="blogs content">
-      <div class="info">
-        <p>
-          🇩🇪 Hallo Blogger,<br />nach der Registrierung und Anmeldung könnt ihr
-          eure Textbeiträge hinzufügen, die dann auf der Startseite
-          erscheinen.<br />Ihr könnt auch die Beiträge anderer lesen und eure
-          eigenen löschen.
-        </p>
-        <p>
-          🇬🇧 Hello bloggers,<br />
-          after registering and logging in, you can add your text posts to
-          appear on the home page.<br />
-          You can read other's posts as well, and you can delete your own.
-        </p>
+    <div class="amb">
+      <%- include('../partials/amb-nav.ejs') %>
+
+      <div class="wrap">
+        <span class="amb-eyebrow">Featured</span>
+        <div class="page-head">
+          <h1>All Blogs</h1>
+          <p class="lede">Read others' posts, write your own.</p>
+        </div>
+
+        <% if (featured) { %>
+          <a class="feat" href="/blogs/<%= featured._id %>">
+            <div class="art art-grid">
+              <span class="badge">&#9733; Featured</span>
+              <span class="glyph"><%= initials(featured.title)[0] || "B" %></span>
+            </div>
+            <div class="ftext">
+              <div class="amb-meta">
+                <span><%= readTime(featured.body) %></span>
+                <span class="sep"></span>
+                <span><%= fmtDate(featured.createdAt) %></span>
+              </div>
+              <h2><%= featured.title %></h2>
+              <p><%= featured.snippet %></p>
+              <div class="amb-author">
+                <span class="amb-av"><%= initials(featured.title) %></span>
+                <span>
+                  <div class="nm">AM Blog</div>
+                  <div class="dt">@amblog</div>
+                </span>
+              </div>
+            </div>
+          </a>
+        <% } %>
+
+        <div class="section-bar">
+          <h2>Latest Posts</h2>
+          <label class="amb-field">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" /><path d="M21 21l-4-4" />
+            </svg>
+            <input type="text" placeholder="Search posts…" data-search />
+          </label>
+        </div>
+
+        <div class="grid">
+          <% if (blogs.length === 0) { %>
+            <div class="amb-empty">No blogs to display yet — be the first to write one!</div>
+          <% } %>
+
+          <% rest.forEach((blog, i) => { %>
+            <a class="amb-card" href="/blogs/<%= blog._id %>"
+               data-text="<%= (blog.title + ' ' + blog.snippet).replace(/"/g, '&quot;') %>">
+              <div class="amb-art art-<%= (i % 6) + 1 %>">
+                <span class="glyph"><%= initials(blog.title)[0] %></span>
+              </div>
+              <div class="amb-cardbody">
+                <div class="amb-meta">
+                  <span><%= readTime(blog.body) %></span>
+                  <span class="sep"></span>
+                  <span><%= fmtDate(blog.createdAt) %></span>
+                </div>
+                <h3><%= blog.title %></h3>
+                <p class="amb-snippet"><%= blog.snippet %></p>
+                <div class="amb-author">
+                  <span class="amb-av"><%= initials(blog.title) %></span>
+                  <span>
+                    <div class="nm">AM Blog</div>
+                    <div class="dt">@amblog</div>
+                  </span>
+                </div>
+              </div>
+            </a>
+          <% }) %>
+
+          <% if (blogs.length > 0) { %>
+            <div class="amb-empty" data-empty hidden>No posts match your search.</div>
+          <% } %>
+        </div>
       </div>
-      <h2>All Blogs</h2>
-      <% if(blogs.length > 0){ %> <% blogs.forEach(blog => { %>
-      <a class="single" href="/blogs/<%= blog._id %>">
-        <h3 class="title"><%= blog.title %></h3>
-        <p class="snippet"><%= blog.snippet %></p>
-      </a>
-      <% }) %> <% } else { %>
-      <p>No Blogs to display yet!</p>
-      <% } %>
+
+      <%- include('../partials/amb-foot.ejs') %>
     </div>
 
-    <%- include('../partials/footer.ejs') %>
+    <script src="/blog-modern.js"></script>
   </body>
 </html>
